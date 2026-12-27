@@ -84,3 +84,5 @@ body button.dlang:focus-visible,#choose button:focus-visible{outline:3px solid #
 @keyframes revolve{to{transform:rotate(360deg)}}
 @media(max-width:480px){body button.dlang,.access .ownerAccess button.dlang{padding:8px 11px;min-width:88px;gap:6px;font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){body *{animation:none!important;transition:none!important}}
+
+.ownerAccess .sign.apk{background:var(--faint);color:var(--dark);margin-top:16px}.ownerAccess .sign.web{margin-bottom:7px}.ownerAccess small{line-height:1.5}.ownerAccess{overflow-wrap:anywhere}
