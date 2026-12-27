@@ -15,11 +15,11 @@ const render=lang=>{
   inner='<h1>'+t('اختار تطبيقك','Choose your app')+'</h1>'+option('wallet',wallet,t('اجمع النقاط واستبدل مكافآتك','Collect points and redeem rewards'))+option('business',store,t('صمّم كارت المحل وسجّل الفواتير','Design cards and record sales'))
  }else{
   const title=business?store:wallet
-  const description=business?t('ارفع اللوجو واختار لون للكارت، وبعدها سجّل الفواتير وتابع مكافآت عملائك.','Add your logo and pick a card color. Record sales and track customer rewards.'):t('اجمع كروت محلاتك المفضلة، واعرف فاضل لك كام على المكافأة الجاية.','Keep your loyalty cards together and see how close you are to your next reward.')
-  const file='Dawra-'+(business?'Business':'Wallet')+'-3.2.apk'
-  inner='<h1>'+title+'</h1><p>'+description+'</p><a class="sign" href="../'+file+'" download="'+file+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v4h18v-4M12 3v12m-5-5 5 5 5-5"/></svg>'+t('تحميل للأندرويد','Download for Android')+'</a><small>'+t('نسخة منفصلة عن 3.1. سجّل دخولك بنفس الحساب.','Installs alongside 3.1. Sign in with the same account.')+'</small>'
+  const description=business?t('ارفع اللوجو لتصميم الكارت بألوانه، وامسح كود العميل. كل فاتورة بتاخد رقمها تلقائيًا.','Design a card with your logo colors and scan customer codes. Each receipt gets its own number automatically.'):t('اجمع كروت محلاتك المفضلة، واعرف فاضل لك كام على المكافأة الجاية.','Keep your loyalty cards together and see how close you are to your next reward.')
+  const file='Dawra-'+(business?'Business':'Wallet')+'-3.3.apk'
+  inner='<h1>'+title+'</h1><p>'+description+'</p><a class="sign" href="../'+file+'" download="'+file+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v4h18v-4M12 3v12m-5-5 5 5 5-5"/></svg>'+t('تحميل للأندرويد','Download for Android')+'</a><small>'+t('لو عندك نسخة 3.2، اختار تحديث وقت التثبيت.','Already using 3.2? Choose Update when installing.')+'</small>'
  }
- inner+='<div class="meta">'+t('نسخة تجريبية 3.2 · أندرويد 8 فأحدث','Trial 3.2 · Android 8 or later')+'</div><div class="navs">'+(home?'':'<a href="../'+(business?'wallet/':'business/')+'">'+(business?wallet:store)+'</a>')+'<a href="'+prefix+'privacy.html">'+t('الخصوصية','Privacy')+'</a><a href="'+prefix+'account.html">'+t('حذف الحساب','Delete account')+'</a></div>'
+ inner+='<div class="meta">'+t('نسخة تجريبية 3.3 · أندرويد 8 فأحدث','Trial 3.3 · Android 8 or later')+'</div><div class="navs">'+(home?'':'<a href="../'+(business?'wallet/':'business/')+'">'+(business?wallet:store)+'</a>')+'<a href="'+prefix+'privacy.html">'+t('الخصوصية','Privacy')+'</a><a href="'+prefix+'account.html">'+t('حذف الحساب','Delete account')+'</a></div>'
  document.body.innerHTML='<main class="access"><div class="dframe">'+ui.panel+'<div class="ownerAccess">'+ui.langButton(en)+inner+'</div></div></main>'
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-language]');if(!b)return;ui.save(b.dataset.language);render(b.dataset.language)})

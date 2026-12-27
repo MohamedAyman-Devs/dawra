@@ -44,7 +44,7 @@ const design=`<svg viewBox="0 0 540 390" class="fan" aria-hidden="true" dir="ltr
 <g fill="none" stroke="#193b34" stroke-width="2"><circle cx="220" cy="144" r="20" stroke-dasharray="4 4" opacity=".68"/><circle cx="278" cy="144" r="20"/><path d="M269 143h18v-5h-18zM271 143v10h14v-10M278 138v15M278 138q-9-1-6-5 3-3 6 5 3-8 6-5 3 4-6 5" stroke-linejoin="round"/></g>
 </g></svg>`
 const panel='<div class="stage" dir="ltr">'+brand+design+'</div>'
-const langButton=(en)=>'<button type="button" class="dlang" data-language="'+(en?'ar':'en')+'" lang="'+(en?'ar':'en')+'">'+globe+(en?'العربية':'English')+'</button>'
+const langButton=(en)=>'<button type="button" class="dlang" data-language="'+(en?'ar':'en')+'" lang="'+(en?'ar':'en')+'">'+globe+'<span>'+(en?'العربية':'English')+'</span></button>'
 const gate=()=>`<div id="choose" dir="ltr"><div class="dframe">${panel}<div class="choosetext">
 <div class="hello">${globe}</div><h1 lang="ar" dir="rtl">اختار لغتك</h1><p lang="en">Choose your language</p>
 <button lang="ar" dir="rtl" data-language="ar"><b aria-hidden="true">ع</b>العربية</button>
