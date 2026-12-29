@@ -1,0 +1,2 @@
+e1b592f35adcab3ba8b74a7de0c4622853782f29a7f1974ec1096cc17f3af4f4  Dawra-Business-5.0.0.apk
+17b8f1ee79cb963aa766c2ea48bf384d9124db22d7f3bdb2e0a6f43778c8e96b  Dawra-Wallet-5.0.0.apk

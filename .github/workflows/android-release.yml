@@ -1,0 +1,24 @@
+name: Publish signed Dawra Android apps
+on:
+  push:
+    branches: [publish-android-5-0-0]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify both packages
+        run: |
+          cat android-dist/Business.* > Dawra-Business-5.0.0.apk
+          cat android-dist/Wallet.* > Dawra-Wallet-5.0.0.apk
+          sha256sum -c android-dist/SHA256SUMS.txt
+      - name: Publish installation files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v5.0.0 Dawra-Business-5.0.0.apk Dawra-Wallet-5.0.0.apk android-dist/SHA256SUMS.txt --target 0f7cd0596acdbb947599e55f732973e5dcd6843b --title 'Dawra 5.0 for Android' --notes 'Install the new apps alongside version 4, then sign in with your existing account. Android 8 or later. Business requires platform approval. نسخة ٥ تثبت بجانب النسخة السابقة. استخدم حسابك الحالي بعد التثبيت.'
