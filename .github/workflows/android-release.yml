@@ -1,0 +1,46 @@
+name: Publish signed Dawra Android 5.1.0
+on:
+  push:
+    branches: [android-5.1.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'MohamedAyman-Devs/dawra'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Get verified release inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v5.0.0 --repo "$GITHUB_REPOSITORY" -p 'Dawra-*-5.0.0.apk'
+          for role in Business Wallet; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/android/$role.bsdiff?ref=$GITHUB_SHA" > "$role.bsdiff"
+          done
+          sha256sum -c <<'SUMS'
+          e1b592f35adcab3ba8b74a7de0c4622853782f29a7f1974ec1096cc17f3af4f4  Dawra-Business-5.0.0.apk
+          17b8f1ee79cb963aa766c2ea48bf384d9124db22d7f3bdb2e0a6f43778c8e96b  Dawra-Wallet-5.0.0.apk
+          4756f23fae425a41925b1acdf34b5e8cc436242b8bbb3abdce152bb1df10e8ac  Business.bsdiff
+          e0fbb0285d44a180d150cd2a665a8b355164c07bdc34a77bda98a0a81f1edab9  Wallet.bsdiff
+          SUMS
+      - name: Verify both signed installers
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y bsdiff
+          for role in Business Wallet; do
+            bspatch "Dawra-$role-5.0.0.apk" "Dawra-$role-5.1.0.apk" "$role.bsdiff"
+          done
+          sha256sum -c <<'SUMS'
+          a20578cee6b725c92c465622cb0f65ce722c47b0d7f2fbf6dd9a6e43dc2aabec  Dawra-Business-5.1.0.apk
+          583e22ed4dedd04e5b10adafef02d4976cb6b03d53a9bcb619730f2baf9e55c4  Dawra-Wallet-5.1.0.apk
+          SUMS
+      - name: Publish installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v5.1.0 Dawra-*-5.1.0.apk --repo "$GITHUB_REPOSITORY" --target main --title 'Dawra 5.1 for Android' --latest --notes 'دورة 5.1 لأندرويد 8 وأحدث. اختر Business للمحل وWallet للعميل. حدّث فوق 5.0 من غير حذف التطبيق. يتضمن الإصدار تنبيهات عند المزامنة، وعروض المحل، وتحسينات في قراءة الكاميرا.
+
+          Install Business for stores or Wallet for customers. Updates 5.0 in place. This release adds in-app notices, store offers, renewal reminders and scanner improvements.'
