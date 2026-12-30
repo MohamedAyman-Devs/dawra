@@ -7,7 +7,7 @@ permissions:
 jobs:
   release:
     if: github.repository == 'MohamedAyman-Devs/dawra'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 8
     steps:
       - name: Get verified release inputs
@@ -41,6 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view v5.1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
           gh release create v5.1.0 Dawra-*-5.1.0.apk --repo "$GITHUB_REPOSITORY" --target main --title 'Dawra 5.1 for Android' --latest --notes 'دورة 5.1 لأندرويد 8 وأحدث. اختر Business للمحل وWallet للعميل. حدّث فوق 5.0 من غير حذف التطبيق. يتضمن الإصدار تنبيهات عند المزامنة، وعروض المحل، وتحسينات في قراءة الكاميرا.
 
           Install Business for stores or Wallet for customers. Updates 5.0 in place. This release adds in-app notices, store offers, renewal reminders and scanner improvements.'
