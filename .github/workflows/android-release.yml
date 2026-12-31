@@ -1,0 +1,74 @@
+name: Publish signed Dawra Android 5.2.2
+on:
+  push:
+    branches: [android-5.2.2]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'MohamedAyman-Devs/dawra'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify signed inputs and binary updates
+        run: |
+          set -euo pipefail
+          for role in Business Wallet; do
+            file="Dawra-$role-5.2.1.apk"
+            curl -fsSL --retry 4 --retry-all-errors --max-time 100 -o "$file" "https://github.com/$GITHUB_REPOSITORY/releases/download/v5.2.1/$file"
+            curl -fsSL --retry 4 --retry-all-errors --max-time 70 -o "$role.bsdiff" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/android/$role.bsdiff"
+          done
+          sha256sum -c <<'SUMS'
+          54369234a7ddea2449c31d6b653b805b97e0e1136254925f4c0531407bc449a2  Dawra-Business-5.2.1.apk
+          1aa573c45423063cc1eb4c235494396f0df44c6ffaedc09d37d77c3922270dae  Dawra-Wallet-5.2.1.apk
+          429a6121fa98bfd2e51915401fd2975b0217f4e6d7c425809f07f77c6ca8d0ed  Business.bsdiff
+          d70d8c1dfc0cd9ca63f4d0140c3eb2d4b67b5e6749d4970ac2281fedb38cbcf8  Wallet.bsdiff
+          SUMS
+      - name: Assemble installers and verify signatures by exact file digest
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          import bz2
+          def n(b):
+              k=int.from_bytes(b,"little")
+              return k if k<2**63 else -(k-2**63)
+          for role in ('Business','Wallet'):
+              old=Path(f'Dawra-{role}-5.2.1.apk').read_bytes()
+              b=Path(f'{role}.bsdiff').read_bytes()
+              assert b[:8]==b'BSDIFF40'
+              c=32+n(b[8:16])
+              d=c+n(b[16:24])
+              ctrl,diff,extra=map(bz2.decompress,(b[32:c],b[c:d],b[d:]))
+              new=bytearray()
+              i=j=e=0
+              for p in range(0,len(ctrl),24):
+                  x,y,z=(n(ctrl[t:t+8]) for t in range(p,p+24,8))
+                  chunk=diff[j:j+x]
+                  if not any(chunk) and i>=0 and i+x<=len(old):
+                      new.extend(old[i:i+x])
+                  else:
+                      new.extend((a+(old[h] if 0<=h<len(old) else 0))%256 for h,a in enumerate(chunk,i))
+                  new.extend(extra[e:e+y])
+                  i+=x+z
+                  j+=x
+                  e+=y
+              assert len(new)==n(b[24:32])
+              apk=Path(f'Dawra-{role}-5.2.2.apk')
+              apk.write_bytes(new)
+              target=f'Dawra-{role}-Android-5.2.2.zip'
+              with ZipFile(target,'w',ZIP_DEFLATED,compresslevel=6) as data:
+                  data.write(apk)
+              with ZipFile(target) as data:
+                  assert data.read(apk.name)==new
+          PY
+          sha256sum -c <<'SUMS'
+          90a54075029fe1beb49b093597d26b9a67f606403698f0a13dd95d4973387569  Dawra-Business-5.2.2.apk
+          1d729bba61a721553101138d293df8a6b09106968cb75f90bfbb2e1fdd431ab2  Dawra-Wallet-5.2.2.apk
+          SUMS
+      - name: Publish installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v5.2.2 Dawra-*-5.2.2.apk Dawra-*-Android-5.2.2.zip --repo "$GITHUB_REPOSITORY" --target main --title 'Dawra 5.2.2 for Android' --latest --notes 'دورة 5.2.2 لأندرويد. تحسين فتح الكاميرا وإعادة المحاولة بعد رفض الإذن وقراءة QR من الكاميرا والصور. اختار Business للمحل وWallet للعميل. ثبّت التحديث فوق النسخة السابقة للاحتفاظ ببيانات الدخول.'
